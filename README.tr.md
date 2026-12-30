@@ -22,11 +22,11 @@ Betik uygulamayı derler, `/Applications` klasörüne kopyalar ve açar. Güncel
 Menü çubuğundaki kalkana tıkla:
 
 - **DPI Switch**: engel aşmayı açar veya kapatır. Uygulama bu seçimi sonraki açılışta hatırlar.
-- **Discord'u Aç**: gerekiyorsa engel aşmayı açar, sonra Discord'u başlatır. Discord güncelleme ekranında takılı kaldıysa önce ondan çık.
+- **Discord'u Aç**: gerekiyorsa engel aşmayı açar, sonra Discord'u başlatır.
 - **Oturum Açılınca Başlat**
 - **Çık**: engel aşmayı kapatır ve uygulamadan çıkar.
 
-Discord'u Dock'tan değil bu menüden aç. Discord'un güncelleyicisi sistemin proxy ayarına bakmaz, bu yüzden uygulama proxy'yi ona ayrıca verir.
+Discord'u Dock'tan da açabilirsin. Discord'un güncelleyicisi sistemin proxy ayarına bakmaz. Bu yüzden engel aşma açıkken uygulama, proxy'siz başlamış bir Discord'u kapatıp proxy ile yeniden açar.
 
 ## Nasıl çalışır?
 

@@ -11,6 +11,7 @@ private func onRunLoop(_ work: @escaping @MainActor @Sendable () -> Void) {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let engine = Engine()
+    private let discord = Discord()
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let power = NSSwitch()
     private let status = NSTextField(labelWithString: "")
@@ -44,9 +45,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func stateChanged(_ state: Engine.State) {
         show(state)
+        discord.proxyURL = state == .on ? engine.proxyURL : nil
         switch state {
-        case .on where openDiscordWhenOn:
-            launchDiscord()
+        case .on:
+            discord.ensureProxy()
+            if openDiscordWhenOn { launchDiscord() }
         case .failed(let message):
             openDiscordWhenOn = false
             let alert = NSAlert()
@@ -142,17 +145,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func launchDiscord() {
         openDiscordWhenOn = false
-        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.hnc.Discord") else {
-            let alert = NSAlert()
-            alert.messageText = "Discord bulunamadı"
-            NSApp.activate()
-            alert.runModal()
-            return
-        }
-        let configuration = NSWorkspace.OpenConfiguration()
-        // Discord itself follows the system proxy; its updater reads these.
-        configuration.environment = ["HTTPS_PROXY": engine.proxyURL, "HTTP_PROXY": engine.proxyURL]
-        NSWorkspace.shared.openApplication(at: url, configuration: configuration)
+        guard !discord.open() else { return }
+        let alert = NSAlert()
+        alert.messageText = "Discord bulunamadı"
+        NSApp.activate()
+        onRunLoop { alert.runModal() }
     }
 
     @objc private func toggleLoginItem() {

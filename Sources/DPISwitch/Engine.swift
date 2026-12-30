@@ -121,7 +121,8 @@ final class Engine {
         guard let binary = ["/opt/homebrew/bin/spoofdpi", "/usr/local/bin/spoofdpi"]
             .first(where: FileManager.default.isExecutableFile)
         else { return fail("SpoofDPI kurulu değil. Terminalde şunu çalıştır: brew install spoofdpi") }
-        guard let port = Self.freePort() else { return fail("Boş port bulunamadı.") }
+        // A steady port keeps a Discord that is already open working.
+        guard let port = Self.freePort(18181) ?? Self.freePort(0) else { return fail("Boş port bulunamadı.") }
         self.port = port
         runningNetwork = network
 
@@ -195,12 +196,17 @@ final class Engine {
         state = .failed(message)
     }
 
-    private static func freePort() -> UInt16? {
+    /// `port` if it is free, or any free one for 0.
+    private static func freePort(_ port: UInt16) -> UInt16? {
         let fd = socket(AF_INET, SOCK_STREAM, 0)
         guard fd >= 0 else { return nil }
         defer { close(fd) }
+        // As spoofdpi does, ignore old connections that are still closing.
+        var reuse: Int32 = 1
+        setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &reuse, socklen_t(MemoryLayout<Int32>.size))
         var address = sockaddr_in()
         address.sin_family = sa_family_t(AF_INET)
+        address.sin_port = port.bigEndian
         address.sin_addr.s_addr = inet_addr("127.0.0.1")
         var length = socklen_t(MemoryLayout<sockaddr_in>.size)
         return withUnsafeMutablePointer(to: &address) {

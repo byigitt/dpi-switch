@@ -22,11 +22,11 @@ The script builds the app, copies it to `/Applications` and opens it. Run it aga
 Click the shield in the menu bar:
 
 - **DPI Switch**: turns the bypass on or off. The app remembers the choice the next time it opens.
-- **Discord'u Aç** (Open Discord): turns the bypass on if needed, then opens Discord. Quit Discord first if it is stuck on its update screen.
+- **Discord'u Aç** (Open Discord): turns the bypass on if needed, then opens Discord.
 - **Oturum Açılınca Başlat** (Start at login)
 - **Çık** (Quit): turns the bypass off and quits.
 
-Open Discord from this menu, not from the Dock. Its updater ignores the system proxy setting, so the app passes the proxy to it directly.
+You can also open Discord from the Dock. Its updater ignores the system proxy setting, so while the bypass is on, the app closes a Discord that was started without the proxy and opens it again with it.
 
 ## How it works
 
